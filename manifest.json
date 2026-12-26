@@ -1,0 +1,31 @@
+{
+  "name": "经纬宏观 · JINGWEI MACRO",
+  "short_name": "经纬",
+  "description": "经纬宏观移动端投研终端（宏观·黄金·权益 端到端加密静态 PWA）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#090B18",
+  "background_color": "#090B18",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
