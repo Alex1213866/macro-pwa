@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>经纬宏观 · JINGWEI MACRO</title>
+  <meta name="theme-color" content="#090B18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="经纬宏观" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #090B18;
+      --bg-elev: #101429;
+      --card: #141830;
+      --card-2: #1B2140;
+      --border: rgba(248, 206, 115, 0.28);
+      --border-prism: rgba(142, 124, 255, 0.34);
+      --border-soft: rgba(162, 178, 255, 0.13);
+      --gold: #7CC8FF;
+      --gold-hi: #F8CE73;
+      --gold-dim: rgba(124, 200, 255, 0.14);
+      --prism-grad: linear-gradient(135deg, #56D4FF 0%, #8E7CFF 48%, #EB6DF5 82%, #F8CE73 100%);
+      --prism-line: linear-gradient(90deg, rgba(86,212,255,0) 0%, #56D4FF 22%, #9D85FF 52%, #EB6DF5 78%, rgba(248,206,115,0) 100%);
+      --text: #F4F6FF;
+      --text-2: #C2CAE8;
+      --text-3: #838DB8;
+      --green: #34E5A0;
+      --green-bg: rgba(52, 229, 160, 0.13);
+      --red: #FF6B8B;
+      --red-bg: rgba(255, 107, 139, 0.14);
+      --amber: #F8CE73;
+      --amber-bg: rgba(248, 206, 115, 0.14);
+      --blue: #56D4FF;
+      --blue-bg: rgba(86, 212, 255, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; padding: 0; }
+    .hidden { display: none !important; }
+
+    #lock-screen {
+      min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 22% 18%, rgba(86, 212, 255, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 24%, rgba(235, 109, 245, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 82%, rgba(248, 206, 115, 0.08) 0%, transparent 44%),
+        #090B18;
+    }
+    .lock-card {
+      width: 100%; max-width: 360px; background: #131730;
+      border: 1px solid var(--border); border-radius: 22px; padding: 30px 22px;
+      box-shadow: 0 22px 64px rgba(4, 6, 22, 0.72), 0 0 0 1px rgba(142, 124, 255, 0.16) inset; text-align: center;
+    }
+    .lock-logo { width: 68px; height: 68px; margin: 0 auto 14px; display: block; border-radius: 18px; box-shadow: 0 8px 24px rgba(142, 124, 255, 0.35); }
+    .lock-title {
+      font-size: 21px; font-weight: 800; letter-spacing: 1.2px; margin: 0;
+      background: var(--prism-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lock-sub { font-size: 11px; letter-spacing: 2.6px; color: var(--text-3); margin: 4px 0 18px; }
+    .lock-meta {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold-hi);
+      background: rgba(248, 206, 115, 0.10); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; margin-bottom: 18px;
+    }
+    .lock-input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; background: #0B0E20;
+      border: 1px solid rgba(162, 178, 255, 0.22); color: var(--text); font-size: 15px; outline: none; margin-bottom: 12px;
+    }
+    .lock-input:focus { border-color: #7CC8FF; box-shadow: 0 0 0 2px rgba(86, 212, 255, 0.18); }
+    .lock-btn {
+      width: 100%; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 15px; letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #4B9EFF 0%, #9A6BFF 55%, #EB6DF5 100%); color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(154, 107, 255, 0.34);
+    }
+    .lock-err { color: var(--red); font-size: 12px; min-height: 18px; margin-top: 10px; }
+    .lock-foot { color: var(--text-3); font-size: 11px; margin-top: 14px; }
+
+    #app { min-height: 100dvh; padding-bottom: calc(74px + var(--safe-bottom)); }
+    .privacy-blur #main-content { filter: blur(14px); pointer-events: none; user-select: none; }
+    #privacy-overlay {
+      position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(10, 12, 16, 0.72); backdrop-filter: blur(16px);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: #090B18;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .topbar::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+      background: var(--prism-line); opacity: 0.72; pointer-events: none;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+    .brand-name {
+      font-size: 16px; font-weight: 800; letter-spacing: 0.4px; white-space: nowrap;
+      background: var(--prism-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .date-pill {
+      font-size: 11px; color: var(--gold-hi); background: rgba(248, 206, 115, 0.11);
+      border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--card);
+      border: 1px solid var(--border-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    #main-content { max-width: 720px; margin: 0 auto; padding: 14px 12px 26px; }
+
+    .card {
+      position: relative;
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(4, 6, 20, 0.45);
+    }
+    .card-gold {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(86, 212, 255, 0.15) 0%, transparent 48%),
+        radial-gradient(circle at 100% 0%, rgba(235, 109, 245, 0.14) 0%, transparent 48%),
+        var(--card);
+      border-color: var(--border);
+      overflow: hidden;
+    }
+    .card-gold::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: var(--prism-line); pointer-events: none;
+    }
+    .opp-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 7px; margin-right: 6px;
+      background: linear-gradient(135deg, rgba(86, 212, 255, 0.20), rgba(235, 109, 245, 0.20));
+      border: 1px solid var(--border); color: var(--gold-hi);
+    }
+    .opp-logic { border-left: 2.5px solid #9D85FF; }
+    .opp-node {
+      font-size: 11.5px; color: var(--text-2); background: rgba(248, 206, 115, 0.07);
+      border: 1px solid rgba(248, 206, 115, 0.18); border-radius: 9px; padding: 6px 9px;
+    }
+    .sec-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--gold);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .hero-text { font-size: 14.5px; line-height: 1.65; color: var(--text); font-weight: 500; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .pill-gold { background: var(--gold-dim); color: var(--gold-hi); border: 1px solid var(--border); }
+    .pill-green { background: var(--green-bg); color: #4ADE80; }
+    .pill-red { background: var(--red-bg); color: #F87171; }
+    .pill-amber { background: var(--amber-bg); color: #FBBF24; }
+    .pill-blue { background: var(--blue-bg); color: #7DD3FC; }
+    .pill-muted { background: rgba(255,255,255,0.07); color: var(--text-2); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    /* 四要素定价面板（叙事 / 预期差 / Price-in / 预计盈亏） */
+    .p4-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .p4-box {
+      background: rgba(255,255,255,0.028); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: var(--text-2); line-height: 1.55;
+    }
+    .p4-box b { color: var(--text); }
+    .p4-tag { font-size: 11px; font-weight: 700; margin-bottom: 3px; display: block; }
+    .p4-payoff { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .p4-up { background: rgba(52, 229, 160, 0.09); border: 1px solid rgba(52, 229, 160, 0.28); border-radius: 11px; padding: 9px 10px; font-size: 12px; color: #C6FDE7; }
+    .p4-dn { background: rgba(255, 107, 139, 0.09); border: 1px solid rgba(255, 107, 139, 0.28); border-radius: 11px; padding: 9px 10px; font-size: 12px; color: #FFD2DC; }
+
+    /* 分支路径与时间轴 */
+    .branch-box {
+      background: var(--card-2); border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+      border-left: 3px solid var(--gold);
+    }
+    .branch-box.red { border-left-color: var(--red); }
+    .branch-box.green { border-left-color: var(--green); }
+    .node-row {
+      display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .node-row:last-child { border-bottom: none; }
+    .node-date { width: 76px; flex-shrink: 0; font-size: 11.5px; color: var(--gold-hi); font-weight: 700; }
+
+    /* 2 列实盘指标网格 */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ind-card {
+      background: var(--card-2); border: 1px solid var(--border-soft);
+      border-radius: 11px; padding: 10px;
+    }
+    .ind-card.highlight {
+      border-color: var(--border-prism);
+      background: linear-gradient(145deg, rgba(86, 212, 255, 0.10) 0%, rgba(142, 124, 255, 0.08) 60%, rgba(235, 109, 245, 0.06) 100%), var(--card-2);
+    }
+    .ind-val { font-size: 17.5px; font-weight: 700; color: var(--text); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .ind-meta { font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; gap: 4px; }
+
+    /* 日历卡片 */
+    .cal-item {
+      background: var(--card-2); border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 9px;
+    }
+    .cal-item.high { border-color: var(--border); }
+    .cal-bi { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 7px; font-size: 12px; }
+    .cal-hi { background: rgba(239,68,68,0.08); padding: 6px 8px; border-radius: 7px; color: #FECACA; }
+    .cal-lo { background: rgba(34,197,94,0.08); padding: 6px 8px; border-radius: 7px; color: #BBF7D0; }
+
+    details { margin-top: 6px; }
+    summary {
+      list-style: none; cursor: pointer; font-size: 12.5px; color: var(--text-2);
+      display: flex; align-items: center; justify-content: space-between; padding: 5px 0;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▾"; color: var(--gold); margin-left: 6px; }
+    details[open] > summary::after { transform: rotate(180deg); }
+
+    .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+      background: var(--card); border: 1px solid var(--border-soft); color: var(--text-2);
+    }
+    .filter-chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-hi); font-weight: 600; }
+
+    .etf-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .etf-chip {
+      font-size: 11.5px; background: var(--card-2); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .md-body { font-size: 13px; color: var(--text-2); line-height: 1.65; word-break: break-word; }
+    .md-body h3, .md-body h4 { color: var(--gold-hi); font-size: 13.5px; margin: 12px 0 6px; }
+    .md-body p { margin: 6px 0; }
+    .md-body ul { margin: 6px 0; padding-left: 16px; }
+    .md-body li { margin-bottom: 5px; }
+    .md-body code { background: rgba(138, 180, 248, 0.14); color: var(--gold); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .md-body strong { color: var(--text); }
+    .md-table-wrap { overflow-x: auto; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border-soft); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    table.tbl th { background: rgba(66, 133, 244, 0.14); color: #A8C7FA; font-weight: 600; }
+
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: #0C1022;
+      border-top: 1px solid var(--border-soft);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+    }
+    .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px; border-radius: 10px; color: var(--text-3); font-size: 11px; }
+    .tab-btn .ico { font-size: 17px; line-height: 1.1; }
+    .tab-btn.active {
+      color: #F4F6FF; font-weight: 700;
+      background: linear-gradient(135deg, rgba(86, 212, 255, 0.18), rgba(142, 124, 255, 0.18), rgba(235, 109, 245, 0.14));
+      box-shadow: 0 0 0 1px rgba(142, 124, 255, 0.28) inset;
+    }
+
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.62); display: flex; justify-content: flex-end; }
+    .drawer {
+      width: min(86vw, 340px); height: 100%; background: var(--bg-elev);
+      border-left: 1px solid var(--border); padding: calc(18px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+    .kv-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
+    .kv-row span:first-child { color: var(--text-3); }
+    .kv-row span:last-child { color: var(--text); text-align: right; }
+    .btn-outline { width: 100%; padding: 10px; border-radius: 10px; font-size: 13px; margin-top: 10px; border: 1px solid var(--border); color: var(--gold-hi); background: var(--gold-dim); }
+    .btn-danger { width: 100%; padding: 10px; border-radius: 10px; font-size: 13px; margin-top: 8px; border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; background: var(--red-bg); }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .muted { color: var(--text-3); }
+  </style>
+</head>
+<body>
+  <section id="lock-screen">
+    <div class="lock-card">
+      <img src="icon.svg" alt="经纬宏观" class="lock-logo" />
+      <h1 class="lock-title">经纬宏观</h1>
+      <div class="lock-sub">JINGWEI MACRO · v2</div>
+      <div id="lock-meta" class="lock-meta">数据加载中...</div>
+      <form id="unlock-form">
+        <input id="pass-input" class="lock-input" type="password" placeholder="输入解锁口令" autocomplete="current-password" required />
+        <button id="unlock-btn" class="lock-btn" type="submit">端到端解密进入</button>
+      </form>
+      <div id="lock-err" class="lock-err"></div>
+      <div class="lock-foot">AES-256-GCM 浏览器本地解密 · 宏观 · 黄金 · 权益</div>
+    </div>
+  </section>
+
+  <div id="privacy-overlay" class="hidden">
+    <div style="font-size:34px;margin-bottom:10px;">🛡️</div>
+    <div style="font-size:16px;font-weight:700;color:var(--gold-hi);margin-bottom:6px;">经纬宏观已隐私打码</div>
+    <button id="unmask-btn" class="lock-btn" style="width:160px;padding:10px;margin-top:10px;">恢复显示</button>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg" alt="经纬" />
+        <span class="brand-name">经纬宏观</span>
+        <span id="top-date" class="date-pill">--</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-refresh" class="icon-btn" title="强制刷新最新数据">↻</button>
+        <button id="btn-mask" class="icon-btn" title="一键打码">👁</button>
+        <button id="btn-settings" class="icon-btn" title="数据源鲜度与设置">⚙</button>
+      </div>
+    </header>
+
+    <main id="main-content"></main>
+
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="archive"><span class="ico">📑</span><span>简报</span></button>
+      <button class="tab-btn" data-tab="macro"><span class="ico">🌐</span><span>宏观</span></button>
+      <button class="tab-btn" data-tab="gold"><span class="ico">🪙</span><span>黄金</span></button>
+      <button class="tab-btn" data-tab="equities"><span class="ico">📈</span><span>权益</span></button>
+    </nav>
+  </div>
+
+  <div id="settings-drawer" class="drawer-backdrop hidden">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="font-size:16px;color:var(--gold-hi);">数据源鲜度与设置</strong>
+        <button id="close-drawer" class="icon-btn">✕</button>
+      </div>
+      <div class="sec-label">实时数据源诊断</div>
+      <div id="diag-list"></div>
+      <div class="sec-label" style="margin-top:16px;">iOS 添加到主屏幕</div>
+      <div style="font-size:12px;color:var(--text-2);line-height:1.7;background:var(--card);padding:10px;border-radius:10px;">
+        Safari 打开 → 底部 <b>分享 ⬆️</b> → <b>添加到主屏幕</b>，全屏秒开、永不读旧缓存。
+      </div>
+      <button id="btn-force-reload" class="btn-outline">强破缓存重新拉取数据</button>
+      <button id="btn-clear-pass" class="btn-danger">清除本机口令并锁屏</button>
+    </div>
+  </div>
+
+  <script>
+    const LS_KEY = 'jw_macro_passphrase_v1';
+    let DATA = null;
+    let ACTIVE_TAB = 'archive';
+    let EQ_FILTER = 'all';
+    let GOLD_CAL_FILTER = 'exclusive';
+    let BLIND_TAB = 'floor';
+    let ARCHIVE_DATE = '';
+    let ARCHIVE_SUBTAB = 'brief';
+    let SW_STATUS = '未注册';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => { SW_STATUS = reg.active ? '直连零缓存已激活' : '已注册'; })
+        .catch(() => { SW_STATUS = '受限'; });
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    async function decryptPayload(enc, passphrase, nowMs) {
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const derivedKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64ToBytes(enc.salt), iterations: enc.iter || 60000, hash: 'SHA-256' },
+        baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      let dataKey = derivedKey;
+      if (enc.v === 3 && Array.isArray(enc.slots)) {
+        let slotObj = null;
+        for (const slot of enc.slots) {
+          try {
+            const slotBuf = await crypto.subtle.decrypt(
+              { name: 'AES-GCM', iv: b64ToBytes(slot.iv) },
+              derivedKey,
+              b64ToBytes(slot.wct)
+            );
+            slotObj = JSON.parse(new TextDecoder().decode(slotBuf));
+            break;
+          } catch (_) {
+            continue;
+          }
+        }
+        if (!slotObj) throw new Error('AUTH_FAIL');
+        const curMs = (typeof nowMs === 'number' && Number.isFinite(nowMs)) ? nowMs : Date.now();
+        if (slotObj.s === 402 || (slotObj.e && curMs > Number(slotObj.e))) throw new Error('HTTP_402');
+        if (!slotObj.k) throw new Error('AUTH_FAIL');
+        dataKey = await crypto.subtle.importKey('raw', b64ToBytes(slotObj.k), { name: 'AES-GCM' }, false, ['decrypt']);
+      }
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, dataKey, b64ToBytes(enc.ct));
+      if (enc.z === 'gzip') {
+        const ds = new DecompressionStream('gzip');
+        const text = await new Response(new Response(plainBuf).body.pipeThrough(ds)).text();
+        return JSON.parse(text);
+      }
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function renderHttp402() {
+      document.title = '402';
+      document.body.className = '';
+      document.body.innerHTML =
+        '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a0c;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;user-select:none;">' +
+        '<div style="font-size:64px;font-weight:700;letter-spacing:4px;line-height:1;">402</div>' +
+        '<div style="margin-top:12px;font-size:13px;color:#6b7280;letter-spacing:1.5px;">Payment Required</div>' +
+        '</div>';
+    }
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '--';
+      const n = Number(v);
+      return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+    }
+
+    function fmtVal(v, unit) {
+      if (v === null || v === undefined) return '--';
+      const n = Number(v);
+      if (unit === '手' || unit === '人') return Math.round(n).toLocaleString();
+      if (Math.abs(n) >= 100) return n.toFixed(1);
+      return n.toFixed(2);
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      return Math.round((targetUtc - todayUtc) / 86400000);
+    }
+
+    function countdownBadge(dateStr) {
+      const diff = daysUntil(dateStr);
+      if (diff === null) return '';
+      if (diff < 0) return `<span class="pill pill-muted">已过 ${-diff} 天</span>`;
+      if (diff === 0) return '<span class="pill pill-red">今日发布</span>';
+      if (diff <= 7) return `<span class="pill pill-amber">${diff} 天后</span>`;
+      return `<span class="pill pill-gold">${diff} 天后</span>`;
+    }
+
+    function srcTag(src) {
+      if (!src) return '';
+      if (src.startsWith('live_')) return '<span style="color:#4ADE80;">● 实盘</span>';
+      if (src === 'derived_live') return '<span style="color:#4ADE80;">● 实时</span>';
+      return '<span style="color:var(--text-3);">○ 快照</span>';
+    }
+
+    function renderMd(md) {
+      if (!md) return '';
+      const lines = md.split('\n');
+      let html = '', inUl = false, tableRows = [];
+      const inline = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      const flushUl = () => { if (inUl) { html += '</ul>'; inUl = false; } };
+      const flushTable = () => {
+        if (!tableRows.length) return;
+        const rows = tableRows.filter((r) => !/^\|\s*[:\-| ]+\|$/.test(r.trim()));
+        if (rows.length) {
+          html += '<div class="md-table-wrap"><table class="tbl">';
+          rows.forEach((r, idx) => {
+            const cells = r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+            const tag = idx === 0 ? 'th' : 'td';
+            html += '<tr>' + cells.map((c) => `<${tag}>${inline(c)}</${tag}>`).join('') + '</tr>';
+          });
+          html += '</table></div>';
+        }
+        tableRows = [];
+      };
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (line.trim().startsWith('|') && line.trim().endsWith('|')) { flushUl(); tableRows.push(line); continue; }
+        flushTable();
+        if (!line.trim()) { flushUl(); continue; }
+        if (line.startsWith('### ')) { flushUl(); html += `<h3>${inline(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith('#### ')) { flushUl(); html += `<h4>${inline(line.slice(5))}</h4>`; continue; }
+        if (/^\s*[-*]\s+/.test(line)) { if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${inline(line.replace(/^\s*[-*]\s+/, ''))}</li>`; continue; }
+        flushUl();
+        html += line.startsWith('> ') ? `<p style="border-left:2px solid var(--gold);padding-left:8px;color:var(--text-3);">${inline(line.slice(2))}</p>` : `<p>${inline(line)}</p>`;
+      }
+      flushUl(); flushTable();
+      return html;
+    }
+
+    function renderMacroWeatherBanner(w) {
+      if (!w || !w.label) return '';
+      const bg = w.level === 'RED' ? 'rgba(239,68,68,0.12)' : (w.level === 'AMBER' ? 'rgba(245,158,11,0.12)' : 'rgba(34,197,94,0.12)');
+      const bd = w.level === 'RED' ? 'rgba(239,68,68,0.38)' : (w.level === 'AMBER' ? 'rgba(245,158,11,0.38)' : 'rgba(34,197,94,0.38)');
+      const tc = w.level === 'RED' ? '#FCA5A5' : (w.level === 'AMBER' ? '#FCD34D' : '#86EFAC');
+      return `
+        <div style="margin-bottom:11px;padding:9px 11px;border-radius:11px;background:${bg};border:1px solid ${bd};font-size:12px;line-height:1.45;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+            <strong style="color:${tc};font-size:12.5px;">${esc(w.label)}</strong>
+            <span class="mono" style="font-size:10.5px;color:var(--text-2);">${esc(w.reasons || '')}</span>
+          </div>
+          <div style="color:var(--text-2);">${esc(w.guidance || '')}</div>
+        </div>`;
+    }
+
+    function renderBiotechTriggerBanner(bt, compact) {
+      if (!bt || !Array.isArray(bt.lights)) return '';
+      const isReady = bt.level === 'READY';
+      const isPre = bt.level === 'PRE_ALERT';
+      const bg = isReady ? 'rgba(34,197,94,0.16)' : (isPre ? 'rgba(245,158,11,0.13)' : 'rgba(86,212,255,0.06)');
+      const bd = isReady ? 'rgba(34,197,94,0.55)' : (isPre ? 'rgba(245,158,11,0.40)' : 'rgba(86,212,255,0.22)');
+      const tc = isReady ? '#4ADE80' : (isPre ? '#FCD34D' : '#7DE2FF');
+      const lightRows = bt.lights.map((l) => `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px dashed rgba(255,255,255,0.08);font-size:11.5px;">
+          <div style="flex:1;min-width:0;">
+            <div>${l.lit ? '🟢' : '🔴'} <b style="color:var(--text);">${esc(l.name)}</b></div>
+            <div style="font-size:10.5px;color:var(--text-3);margin-top:1px;">目标：${esc(l.target)}</div>
+          </div>
+          <div style="text-align:right;font-size:10.5px;color:var(--text-2);max-width:52%;">${esc(l.current)}</div>
+        </div>`).join('');
+      if (compact && !isReady) {
+        return `
+          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${bd};">
+            <details style="margin:0;">
+              <summary style="padding:0;font-size:12px;">
+                <span><b style="color:${tc};">💊 创新药发枪监控</b> · <span class="mono" style="color:var(--text);">${bt.lit_count}/${bt.total_lights}</span> 亮灯 ${isPre ? '（备战观察）' : '（蹲守中）'}</span>
+              </summary>
+              <div style="margin-top:6px;">
+                <div style="font-size:11px;color:var(--text-2);margin-bottom:4px;">${esc(bt.action_hint || '')}</div>
+                ${lightRows}
+              </div>
+            </details>
+          </div>`;
+      }
+      return `
+        <div style="margin-bottom:11px;padding:10px 12px;border-radius:11px;background:${bg};border:1px solid ${bd};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong style="color:${tc};font-size:13px;">${esc(bt.label)}</strong>
+            <span class="pill ${isReady ? 'pill-green' : (isPre ? 'pill-amber' : 'pill-blue')}" style="font-size:10px;">${bt.lit_count}/${bt.total_lights} 亮灯</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-1);line-height:1.45;margin-bottom:5px;">${esc(bt.action_hint || '')}</div>
+          ${lightRows}
+        </div>`;
+    }
+
+    function renderHoldingsLine(etfs) {
+      const rows = (etfs || []).filter((e) => e && e.top3);
+      if (!rows.length) return '';
+      const txt = rows.map((e) => `<b class="mono" style="color:var(--gold-hi);">${esc(e.code)}</b>: ${esc(e.top3)}`).join(' <span class="muted">｜</span> ');
+      return `<div style="font-size:11px;color:var(--text-3);margin:4px 0 6px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,0.03);line-height:1.45;">🏦 <b style="color:var(--text-2);">持仓穿透：</b>${txt}</div>`;
+    }
+
+    function renderTrackBadges(etfs) {
+      const rows = (etfs || []).filter((e) => e && e.track && e.track.ret_pct != null);
+      if (!rows.length) return '';
+      const chips = rows.map((e) => {
+        const t = e.track;
+        const cls = t.status === 'miss' ? 'pill-red' : (t.status === 'hit' ? 'pill-green' : 'pill-muted');
+        const sg = t.ret_pct >= 0 ? '+' : '';
+        return `<span class="pill ${cls}" style="font-size:10px;padding:2px 6px;">📌 ${esc(e.code)} 建档${esc((t.snapshot_date || '').slice(5))} <b>${sg}${Number(t.ret_pct).toFixed(2)}%</b></span>`;
+      }).join(' ');
+      return `<div style="display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px;">${chips}</div>`;
+    }
+
+    function renderRegimeStrip(etfs) {
+      const src = (etfs || []).find((e) => e && e.regime_stats && Object.keys(e.regime_stats).length);
+      if (!src) return '';
+      const rs = src.regime_stats;
+      const items = [['R1', 'R1强挤'], ['R3', 'R3停息'], ['R4', 'R4降息'], ['R5', 'R5恐慌']]
+        .filter(([k]) => rs[k])
+        .map(([k, lbl]) => {
+          const c = rs[k];
+          const cls = c.med > 0 ? 'up' : (c.med < 0 ? 'down' : 'muted');
+          const sg = c.med > 0 ? '+' : '';
+          return `<span><span class="muted">${lbl}</span> <b class="mono ${cls}">${sg}${c.med}%</b><span class="muted" style="font-size:9.5px;">(胜${c.win}%)</span></span>`;
+        }).join(' <span class="muted">·</span> ');
+      if (!items) return '';
+      return `<div style="font-size:10.5px;margin:4px 0 6px;padding:5px 8px;border-radius:7px;background:rgba(86,212,255,0.06);border:1px solid rgba(86,212,255,0.16);line-height:1.45;">📊 <b style="color:#7DE2FF;">${esc(src.code)} 22年3M：</b>${items}</div>`;
+    }
+
+    function renderPricingCard(c) {
+      const etfStrip = (c.live_etfs || []).map((e) => {
+        const chgHtml = e.ret_20d != null
+          ? `<span class="${e.ret_20d >= 0 ? 'up' : 'down'}">20D ${fmtPct(e.ret_20d)}</span>`
+          : (e.pct_chg != null ? `<span class="${e.pct_chg >= 0 ? 'up' : 'down'}">日 ${fmtPct(e.pct_chg)}</span>` : '');
+        return `
+        <span class="etf-chip">
+          <b class="mono" style="color:var(--gold-hi);">${esc(e.code)}</b>
+          <span>${e.price ?? '--'}</span>
+          ${chgHtml}
+          ${e.pct_1y != null ? `<span class="muted">1Y ${Number(e.pct_1y).toFixed(0)}%</span>` : ''}
+        </span>`;
+      }).join('');
+      const badgeCls = c.group === 'avoid' ? 'pill-red'
+        : (c.group === 'defense' ? 'pill-green'
+          : (c.group === 'singularity' ? 'pill-amber'
+            : (c.group === 'wait_trigger' ? 'pill-blue' : 'pill-gold')));
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="font-size:15px;font-weight:700;color:var(--text);">${esc(c.name)}</div>
+            <span class="pill ${badgeCls}">${esc(c.group_label || c.tag || '定价')}</span>
+          </div>
+          ${etfStrip ? `<div class="etf-strip">${etfStrip}</div>` : ''}
+          ${renderTrackBadges(c.live_etfs)}
+          ${renderHoldingsLine(c.live_etfs)}
+          ${renderRegimeStrip(c.live_etfs)}
+          ${c.macro_trigger ? `<div style="font-size:11.5px;color:var(--gold-hi);margin:2px 0 6px;padding:4px 8px;border-radius:6px;background:rgba(248,206,115,0.08);">🎯 <b>扳机/定位：</b>${esc(c.macro_trigger)}</div>` : ''}
+          <div class="p4-grid">
+            <div class="p4-box"><span class="p4-tag" style="color:var(--gold-hi);">📖 叙事</span>${esc(c.narrative)}</div>
+            <div class="p4-box"><span class="p4-tag" style="color:#7DD3FC;">⚡ 预期差（共识 vs 硬数据）</span>${esc(c.expectation_gap)}</div>
+            <div class="p4-box"><span class="p4-tag" style="color:#FBBF24;">🏷️ Price-in 程度</span>${esc(c.price_in)}</div>
+            <div class="p4-payoff">
+              <div class="p4-up"><span class="p4-tag" style="color:#4ADE80;">📈 兑现盈利空间</span>${esc(c.payoff_up)}</div>
+              <div class="p4-dn"><span class="p4-tag" style="color:#F87171;">📉 证伪下行风险</span>${esc(c.payoff_down)}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderMacro() {
+      const m = DATA.tab_macro || {};
+      const hs = m.history_study || {};
+      const rm = hs.regime_matrix || {};
+      const curRegId = rm.current_regime_id || '';
+      const curRegLabel = rm.current_regime_label || '';
+
+      const renderCountry = (c, isCn) => {
+        if (!c || !c.verdict_title) return '';
+        const list = (c.core_judgments || []).slice(0, 3).map((x) => `<li style="margin-bottom:6px;">${esc(x)}</li>`).join('');
+        return `
+          <details style="border-bottom:1px solid var(--border-soft);padding:5px 0;">
+            <summary style="font-weight:600;color:var(--text);">
+              <span>${esc(c.country || (isCn ? '🇨🇳 中国宏观骨架' : '🇺🇸 美国宏观骨架'))} · <span style="color:var(--gold-hi);font-weight:500;">${esc(c.verdict_title)}</span></span>
+            </summary>
+            <ul style="margin:6px 0 4px;padding-left:16px;font-size:12px;color:var(--text-2);line-height:1.55;">${list}</ul>
+            ${c.action_bias ? `<div style="font-size:11.5px;color:#86EFAC;margin-bottom:4px;">⚖️ ${esc(c.action_bias)}</div>` : ''}
+          </details>`;
+      };
+
+      // 第 1 层：寒霜 4 维实时分诊面板
+      const h4dHtml = (m.hanshuang_4d || []).map((grp) => {
+        const rows = (grp.items || []).map((s) => {
+          const sigCls = s.signal === 'tailwind' ? 'pill-green' : (s.signal === 'headwind' ? 'pill-red' : 'pill-muted');
+          const sigTxt = s.signal === 'tailwind' ? '顺风' : (s.signal === 'headwind' ? '警戒' : '监测');
+          const valStr = (s.code === 'SOFR_IORB_SPREAD' || s.code === 'US2Y_MINUS_EFFR')
+            ? ((s.value >= 0 ? '+' : '') + s.value)
+            : fmtVal(s.value, s.unit);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed rgba(255,255,255,0.06);font-size:11.5px;">
+              <div style="min-width:0;color:var(--text-2);">${esc(s.name)} <span class="muted" style="font-size:9.5px;">${esc((s.date || '').slice(5))}</span></div>
+              <div style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
+                <b class="mono" style="color:var(--gold-hi);">${valStr}${esc(s.unit || '')}</b>
+                <span class="pill ${sigCls}" style="padding:0 5px;font-size:9.5px;">${sigTxt}</span>
+              </div>
+            </div>`;
+        }).join('');
+        return `
+          <div class="ind-card highlight" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:6px;">
+              <strong style="font-size:12px;color:var(--text);">${esc(grp.title)}</strong>
+              <span style="font-size:10px;color:var(--text-3);">${esc(grp.note)}</span>
+            </div>
+            ${rows}
+          </div>`;
+      }).join('');
+
+      const plumbingCards = (m.plumbing || []).map((p) => `
+        <div class="ind-card">
+          <div style="font-size:11px;color:var(--text-2);">${esc(p.name)}</div>
+          <div class="ind-val mono" style="font-size:15px;">${fmtVal(p.value, p.unit)} <span style="font-size:10px;font-weight:400;color:var(--text-3);">${esc(p.unit || '')}</span></div>
+          <div class="ind-meta"><span>${esc((p.date || '--').slice(5))} · ${esc(p.chg_text || '--')}</span>${srcTag(p.source)}</div>
+        </div>`).join('');
+
+      // 第 2 层：路径迁移 × 22 年历史实算自动联动卡片
+      const fmtMini = (arr) => (arr || []).map((x) => {
+        const sg = x.med > 0 ? '+' : '';
+        const cls = x.med > 0 ? 'up' : (x.med < 0 ? 'down' : 'muted');
+        return `<span class="mono" style="margin-right:6px;">${esc(x.name)}<b class="${cls}"> ${sg}${x.med}%</b><span class="muted" style="font-size:9.5px;">(${x.win}%)</span></span>`;
+      }).join('');
+      const branches = (m.branches || []).map((b) => {
+        const histBlock = (b.hist_refs || []).map((hr) => `
+          <div style="font-size:11px;line-height:1.5;margin-top:3px;">
+            <b style="color:#7DE2FF;">${esc(hr.id)} ${esc(hr.short)}</b>：
+            <span class="muted">强</span> ${fmtMini(hr.top)}
+            <br><span class="muted" style="margin-left:14px;">弱</span> ${fmtMini(hr.bottom)}
+          </div>`).join('');
+        return `
+        <div class="branch-box ${b.tone === 'red' ? 'red' : (b.tone === 'green' ? 'green' : '')}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong style="font-size:13px;color:var(--gold-hi);">${esc(b.label)}</strong>
+            <span class="pill pill-gold">概率 ${esc(b.prob)}</span>
+          </div>
+          ${b.path_tag ? `<div class="mono" style="font-size:11px;color:#7DE2FF;margin-bottom:4px;font-weight:600;">🧭 ${esc(b.path_tag)}</div>` : ''}
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">${esc(b.title)}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:5px;"><b>触发条件：</b>${esc(b.trigger)}</div>
+          ${histBlock ? `<div style="padding:6px 8px;border-radius:7px;background:rgba(86,212,255,0.06);border:1px solid rgba(86,212,255,0.16);margin-bottom:5px;"><div style="font-size:10.5px;color:var(--text-3);margin-bottom:2px;">📊 22年目标环境 3M 历史中位与胜率（自动实算）：</div>${histBlock}</div>` : ''}
+          ${b.divergence_note ? `<div style="font-size:11.5px;color:#FDE68A;background:rgba(245,158,11,0.08);border-radius:7px;padding:5px 8px;margin-bottom:5px;line-height:1.45;">🧠 <b>本轮样本外修正：</b>${esc(b.divergence_note)}</div>` : ''}
+          <div style="font-size:12px;color:#86EFAC;"><b>资产映射：</b>${esc(b.asset_implication)}</div>
+        </div>`;
+      }).join('');
+
+      const rmDisp = rm.display_regimes || ['R1', 'R3', 'R4', 'R5', 'R6', 'R2'];
+      const rmMetaMap = {};
+      (rm.regimes || []).forEach((r) => { rmMetaMap[r.id] = r; });
+      const rmColTag = (rid) => {
+        if (rid === curRegId) return '★当前';
+        if (rid === 'R3' || rid === 'R4') return '→基准';
+        if (rid === 'R5') return '→尾部';
+        return '';
+      };
+      const rmCell = (c, isCur) => {
+        const bg = isCur ? 'background:rgba(248,206,115,0.08);' : '';
+        if (!c) return `<td class="muted" style="${bg}">--</td>`;
+        const cls = c.med > 0 ? 'color:#4ADE80;font-weight:700;' : (c.med < 0 ? 'color:#F87171;font-weight:700;' : 'color:var(--text-2);');
+        const sg = c.med > 0 ? '+' : '';
+        return `<td class="mono" style="${bg}${cls}">${sg}${c.med}%<br><span style="font-size:9.5px;color:var(--text-3);font-weight:400;">胜${c.win}%·${c.n}月</span></td>`;
+      };
+      const rmTableRows = (rm.rows || []).map((r) => {
+        const tag = r.category === 'macro'
+          ? '<span style="color:#7DE2FF;font-size:9.5px;">宏观</span>'
+          : '<span style="color:var(--gold-hi);font-size:9.5px;">行业</span>';
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${tag} <b class="mono" style="color:var(--text);">${esc(r.code)}</b> ${esc(r.name)}<br><span class="muted" style="font-size:9.5px;">${esc(r.proxy_note || '')}</span></td>
+            ${rmDisp.map((rid) => rmCell((r.cells || {})[rid], rid === curRegId)).join('')}
+          </tr>`;
+      }).join('');
+
+      const hsCell = (b) => {
+        if (!b) return '<td class="muted">--</td>';
+        const cls = b.med > 0 ? 'color:#4ADE80;font-weight:600;' : (b.med < 0 ? 'color:#F87171;font-weight:600;' : 'color:var(--text-2);');
+        const sg = b.med > 0 ? '+' : '';
+        return `<td class="mono" style="${cls}">${sg}${b.med}%<br><span style="font-size:10px;color:var(--text-3);font-weight:400;">胜${b.win}% n=${b.n}</span></td>`;
+      };
+      const fmtArr = (arr) => (arr || []).map((v) => v == null ? '--' : `${v > 0 ? '+' : ''}${v}%`).join('/');
+      const singleFactorDetails = (hs.signals && hs.signals.length) ? `
+        <details style="margin-top:8px;border-top:1px solid var(--border-soft);padding-top:4px;">
+          <summary style="font-size:11px;color:var(--text-2);">展开 5 大单因子极值历史事件回测（辅助附录）</summary>
+          <div style="font-size:11px;color:var(--text-3);margin:6px 0;">${esc(hs.sample_window || '')}</div>
+          ${(hs.signals || []).map((sig) => `
+            <div style="padding:7px 0;border-bottom:1px solid var(--border-soft);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <strong style="font-size:11.5px;color:var(--text);">${esc(sig.label)}</strong>
+                <span class="pill ${sig.active ? 'pill-red' : 'pill-muted'}" style="font-size:9.5px;">${esc(sig.status_now)}</span>
+              </div>
+              <div class="md-table-wrap"><table class="tbl">
+                <tr><th>标的</th><th>1M</th><th>3M</th><th>6M</th><th>12M</th><th>3M回撤</th></tr>
+                ${(sig.assets || []).filter((a) => a.key !== 'spx').map((a) => `
+                  <tr>
+                    <td><b>${esc(a.name)}</b></td>
+                    ${hsCell(a.m1)}${hsCell(a.m3)}${hsCell(a.m6)}${hsCell(a.m12)}
+                    <td class="mono muted">${a.dd3m != null ? a.dd3m + '%' : '--'}</td>
+                  </tr>`).join('')}
+              </table></div>
+              ${(sig.recent_cases && sig.recent_cases.length) ? `
+                <div style="font-size:10px;color:var(--text-3);line-height:1.5;margin-top:3px;">
+                  ${sig.recent_cases.map((rc) => `<span><b class="mono">${esc(rc.date)}</b> 黄金${fmtArr(rc.gold)}/QQQ${fmtArr(rc.qqq)}/创${fmtArr(rc.cyb)}</span>`).join(' ｜ ')}
+                </div>` : ''}
+            </div>`).join('')}
+        </details>` : '';
+
+      const regimeMatrixHtml = (rm.rows && rm.rows.length) ? `
+        <div class="card">
+          <div class="sec-label"><span>🧩 22年全谱系 6 环境 × 14 ETF 查表总表</span><span class="pill pill-red" style="font-size:10px;">★${esc(curRegId)} ${esc(curRegLabel)}</span></div>
+          <div style="font-size:11px;color:var(--text-2);background:rgba(86,212,255,0.07);border-radius:8px;padding:6px 8px;margin-bottom:7px;line-height:1.45;">
+            横向滑动看全 6 列（与上方 3 条路径一一对应）：格子 = 该天气下<b>买入持有 3 个月</b>的历史中位涨跌幅与胜率。
+          </div>
+          <div class="md-table-wrap"><table class="tbl">
+            <tr>
+              <th>标的与跨度</th>
+              ${rmDisp.map((rid) => {
+                const info = rmMetaMap[rid] || {};
+                const isCur = rid === curRegId;
+                const tag = rmColTag(rid);
+                return `<th style="${isCur ? 'color:var(--gold-hi);background:rgba(248,206,115,0.14);' : ''}">${tag ? `<span style="font-size:9.5px;display:block;">${tag}</span>` : ''}${esc(info.short || rid)}<br><span style="font-size:9.5px;font-weight:400;color:var(--text-3);">${info.months || 0}月</span></th>`;
+              }).join('')}
+            </tr>
+            ${rmTableRows}
+          </table></div>
+          <details style="margin-top:6px;">
+            <summary style="font-size:11px;color:var(--text-2);">展开 6 种环境的人话说明与判定公式</summary>
+            <div style="font-size:11px;color:var(--text-2);line-height:1.65;padding-top:4px;">
+              ${(rm.regimes || []).map((r) => `<div><b style="color:var(--gold-hi);">${esc(r.id)} ${esc(r.short)}</b>（${r.months}月）：${esc(r.plain || '')} <span class="mono muted">[${esc(r.rule)}]</span></div>`).join('')}
+            </div>
+          </details>
+          ${hs.caveat ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);font-size:11px;color:#FDE68A;line-height:1.45;">⚠️ ${esc(hs.caveat)}</div>` : ''}
+          ${singleFactorDetails}
+        </div>` : '';
+
+      // 第 3 层：纯宏观分叉节点（双色路径指向）
+      const nodes = (m.watch_nodes || []).map((n) => `
+        <div class="node-row">
+          <div class="node-date">
+            <div class="mono">${esc(n.date)}</div>
+            <div style="margin-top:3px;">${countdownBadge(n.date)}</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${esc(n.title)}</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-bottom:3px;"><b>盯什么：</b>${esc(n.watch)}</div>
+            ${n.dovish_path ? `<div style="font-size:11.5px;color:#86EFAC;margin-bottom:2px;">📉 <b>降温/偏鸽：</b>${esc(n.dovish_path)}</div>` : ''}
+            ${n.hawkish_path ? `<div style="font-size:11.5px;color:#FCA5A5;">📈 <b>鹰派/恶化：</b>${esc(n.hawkish_path)}</div>` : `<div style="font-size:11.5px;color:var(--gold-hi);"><b>指向：</b>${esc(n.branch_impact)}</div>`}
+          </div>
+        </div>`).join('');
+
+      // 第 4 层：机构分歧底账（默认折叠）
+      const divs = (m.cicc_vs_foreign || []).map((d) => `
+        <div class="cal-item">
+          <div style="font-weight:700;color:var(--gold-hi);font-size:13px;margin-bottom:4px;">${esc(d.topic)}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:3px;"><b style="color:var(--text);">中金：</b>${esc(d.cicc)}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:4px;"><b style="color:var(--text);">外资：</b>${esc(d.foreign)}</div>
+          <div style="font-size:12px;color:#86EFAC;">⚖️ ${esc(d.verdict)}</div>
+        </div>`).join('');
+
+      const wBanner = renderMacroWeatherBanner(m.macro_weather || (DATA.meta && DATA.meta.macro_weather));
+      return `
+        ${wBanner}
+        <div class="card" style="border-color:var(--border);">
+          <div class="sec-label"><span>📍 第 1 层 · 当下坐标与寒霜四维分诊</span><span class="pill pill-gold" style="font-size:10px;">坐标 ${esc(curRegId)} · ${esc(curRegLabel)}</span></div>
+          ${h4dHtml}
+          <details style="margin-top:4px;border-bottom:1px solid var(--border-soft);padding-bottom:4px;">
+            <summary style="font-size:11.5px;color:var(--text-2);">展开其余 ${(m.plumbing || []).length} 项流动性与利率明细</summary>
+            <div class="grid-2" style="margin-top:6px;">${plumbingCards}</div>
+          </details>
+          <div style="margin-top:4px;">${renderCountry(m.us, false)}${renderCountry(m.cn, true)}</div>
+        </div>
+        <div class="card">
+          <div class="sec-label"><span>🧭 第 2 层 · 宏观路径迁移 × 22 年历史实算</span><span>${(m.branches || []).length} 条正交路径</span></div>
+          ${branches}
+        </div>
+        ${regimeMatrixHtml}
+        <div class="card">
+          <div class="sec-label"><span>⏰ 第 3 层 · 纯宏观路径分叉节点</span><span>${(m.watch_nodes || []).length} 项</span></div>
+          ${nodes}
+        </div>
+        ${divs ? `
+          <div class="card">
+            <div class="sec-label"><span>⚖️ 第 4 层 · 机构分歧底账（中金 vs 外资）</span><span>默认折叠</span></div>
+            <details><summary>展开 ${(m.cicc_vs_foreign || []).length} 项深度分歧对照</summary><div style="margin-top:8px;">${divs}</div></details>
+          </div>` : ''}`;
+    }
+
+    function renderGold() {
+      const g = DATA.tab_gold || {};
+      const xauLive = Number(g.xau_live || 0);
+      const pxCards = (g.price_cards || []).map((p) => {
+        const chgHtml = p.pct_chg != null
+          ? `<span class="${Number(p.pct_chg) >= 0 ? 'up' : 'down'}">日 ${fmtPct(p.pct_chg)}</span>`
+          : (p.ret_20d != null ? `<span class="${Number(p.ret_20d) >= 0 ? 'up' : 'down'}">20D ${fmtPct(p.ret_20d)}</span>` : `<span class="muted">${esc(p.chg_text || '--')}</span>`);
+        return `
+        <div class="ind-card">
+          <div style="font-size:11.5px;color:var(--text-2);display:flex;justify-content:space-between;gap:4px;">
+            <span>${esc(p.name)}</span><span class="muted mono">${esc(p.code)}</span>
+          </div>
+          <div class="ind-val mono">${p.price ?? '--'} <span style="font-size:11px;font-weight:400;color:var(--text-3);">${esc(p.unit || '')}</span></div>
+          <div class="ind-meta" style="flex-wrap:wrap;gap:4px;">
+            ${chgHtml}
+            <span class="mono muted">${esc(p.as_of || '--')}</span>
+            ${p.sub_label ? `<span class="mono muted">${esc(p.sub_label)}</span>` : ''}
+            ${p.pct_1y != null ? `<span>1Y ${Number(p.pct_1y).toFixed(0)}%</span>` : ''}
+            ${p.source ? srcTag(p.source) : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      const fs = g.factor_score || {};
+      const factorBlocks = (g.factors || []).map((fg) => {
+        const rows = (fg.items || []).map((it) => {
+          const sigCls = it.signal === 'tailwind' ? 'pill-green' : (it.signal === 'headwind' ? 'pill-red' : 'pill-muted');
+          const sigTxt = it.signal === 'tailwind' ? '顺风' : (it.signal === 'headwind' ? '压制' : '中性');
+          return `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border-soft);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:12.5px;">${esc(it.name)}</strong>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="mono" style="font-weight:700;color:var(--gold-hi);">${fmtVal(it.value, it.unit)}${esc(it.unit || '')}</span>
+                  <span class="pill ${sigCls}">${sigTxt}</span>
+                </div>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-3);margin-top:2px;display:flex;justify-content:space-between;">
+                <span>${esc(it.date || '--')} · 较前值 ${esc(it.chg_text || '--')}</span>
+                ${srcTag(it.source)}
+              </div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:3px;">${esc(it.interpretation || '')}</div>
+            </div>`;
+        }).join('');
+        return `
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;font-weight:700;color:#7DE2FF;margin-top:4px;">▸ ${esc(fg.group)}</div>
+            ${rows}
+          </div>`;
+      }).join('');
+
+      const calAll = g.calendar || [];
+      const exclusiveCnt = calAll.filter((c) => c.scope === 'gold_exclusive').length;
+      const upcomingAll = calAll.filter((c) => { const d = daysUntil(c.date); return d === null || d >= 0; });
+      const nextMajor = upcomingAll.find((c) => c.importance === '极高') || upcomingAll[0] || null;
+      const calShown = GOLD_CAL_FILTER === 'exclusive'
+        ? calAll.filter((c) => c.scope === 'gold_exclusive')
+        : (GOLD_CAL_FILTER === 'upcoming'
+          ? calAll.filter((c) => { const d = daysUntil(c.date); return d === null || d >= -1; })
+          : calAll);
+
+      const calCards = calShown.map((c) => {
+        const isNext = nextMajor && c.date === nextMajor.date && c.event === nextMajor.event;
+        return `
+        <div class="cal-item ${c.importance === '极高' ? 'high' : ''}" ${isNext ? 'style="border-color:rgba(248,206,115,0.65);background:rgba(248,206,115,0.06);"' : ''}>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${isNext ? '<span class="pill pill-gold">🔥 下一场重磅</span>' : ''}
+              <span class="mono" style="font-weight:700;color:var(--gold-hi);">${esc(c.date)}</span>
+              <span class="muted" style="font-size:11px;">${esc(c.time_bj || '')}</span>
+              ${countdownBadge(c.date)}
+            </div>
+            <div style="display:flex;gap:5px;">
+              <span class="pill ${c.scope === 'gold_exclusive' ? 'pill-green' : 'pill-blue'}">${c.scope === 'gold_exclusive' ? '黄金专属' : '宏观共振'}</span>
+              <span class="pill ${c.importance === '极高' ? 'pill-red' : 'pill-amber'}">${esc(c.importance)}</span>
+            </div>
+          </div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">${esc(c.event)}</div>
+          <div style="font-size:12px;color:var(--text-2);background:rgba(255,255,255,0.03);padding:7px 9px;border-radius:8px;">
+            <div><b>前值：</b>${esc(c.previous)}</div>
+            <div style="margin-top:3px;"><b>预期：</b>${esc(c.consensus)}</div>
+          </div>
+          <div class="cal-bi">
+            <div class="cal-hi"><b>▲ 高于预期：</b>${esc(c.if_higher)}</div>
+            <div class="cal-lo"><b>▼ 低于预期：</b>${esc(c.if_lower)}</div>
+          </div>
+          ${c.focus_note ? `<div style="font-size:11.5px;color:var(--gold-hi);margin-top:6px;">💡 ${esc(c.focus_note)}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      const stressRows = (g.stress_table || []).map((r) => {
+        const isHit = xauLive > 0 && r.min_gold != null && r.max_gold != null && xauLive >= r.min_gold && xauLive < r.max_gold;
+        return `
+        <tr ${isHit ? 'style="background:rgba(248,206,115,0.14);font-weight:700;"' : ''}>
+          <td>${isHit ? '★ ' : ''}${esc(r.scenario)}</td>
+          <td class="mono">${esc(r.gold_usd)}</td>
+          <td class="mono">${esc(r.copper_usd)}</td>
+          <td class="mono" style="color:var(--gold-hi);font-weight:700;">${esc(r.pe_27e)}</td>
+          <td class="mono">${esc(r.pe_28e)}</td>
+        </tr>`;
+      }).join('');
+
+      return `
+        <div class="card card-gold">
+          <div class="sec-label"><span>黄金定价定调</span><span class="mono" style="font-size:10px;">实盘 ${esc((g.fetched_at || '--').slice(5, 16))}</span></div>
+          <div class="hero-text">${esc(g.one_liner || '--')}</div>
+        </div>
+        <div class="card">
+          <div class="sec-label"><span>内外盘黄金价格与核心比价（6 项）</span></div>
+          <div class="grid-2">${pxCards}</div>
+        </div>
+        <div class="card">
+          <div class="sec-label"><span>黄金专属驱动计分板</span><span><span class="up">顺风${fs.tailwind || 0}</span> / <span class="down">压制${fs.headwind || 0}</span> / <span class="muted">中性${fs.neutral || 0}</span></span></div>
+          ${factorBlocks}
+          <div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">💡 美元流动性管道（SOFR-IORB / RRP）与美债收益率已归口至「🌐 宏观」页，不重复铺陈。</div>
+        </div>
+        ${(g.pricing_cards || []).map(renderPricingCard).join('')}
+        ${stressRows ? `
+          <div class="card">
+            <div class="sec-label"><span>黄金股（517520）情景估值压力测试</span><span>${xauLive > 0 ? '★当前伦敦金 ' + xauLive : '中金测算'}</span></div>
+            <div class="md-table-wrap"><table class="tbl">
+              <tr><th>情景假设</th><th>金价</th><th>铜价</th><th>27E PE</th><th>28E PE</th></tr>
+              ${stressRows}
+            </table></div>
+          </div>` : ''}
+        <div class="card">
+          <div class="sec-label"><span>📅 黄金催化日历（预期与双向解读）</span><span>${calShown.length} 项</span></div>
+          <div class="filter-bar">
+            <button class="filter-chip ${GOLD_CAL_FILTER === 'exclusive' ? 'active' : ''}" data-cal-filter="exclusive">黄金专属 (${exclusiveCnt})</button>
+            <button class="filter-chip ${GOLD_CAL_FILTER === 'upcoming' ? 'active' : ''}" data-cal-filter="upcoming">即将发布</button>
+            <button class="filter-chip ${GOLD_CAL_FILTER === 'all' ? 'active' : ''}" data-cal-filter="all">全部含宏观 (${calAll.length})</button>
+          </div>
+          ${calCards || '<div class="muted">暂无对应日历事件</div>'}
+        </div>`;
+    }
+
+    function renderEquities() {
+      const eq = DATA.tab_equities || {};
+      const m = DATA.tab_macro || {};
+      const mw = (DATA.meta && DATA.meta.macro_weather) || m.macro_weather || {};
+      const rm = (m.history_study && m.history_study.regime_matrix) || {};
+      const all = eq.pricing_cards || [];
+      const cnt = (k) => all.filter((c) => c.group === k).length;
+      const filters = [
+        { k: 'all', label: `全部 (${all.length})` },
+        { k: 'defense', label: `🛡️ 防守 (${cnt('defense')})` },
+        { k: 'wait_trigger', label: `⏳ 等拐点 (${cnt('wait_trigger')})` },
+        { k: 'singularity', label: `🔭 奇点 (${cnt('singularity')})` },
+        { k: 'avoid', label: `🚫 排雷 (${cnt('avoid')})` },
+      ];
+      const shown = EQ_FILTER === 'all' ? all : all.filter((c) => c.group === EQ_FILTER);
+      const chips = filters.map((f) =>
+        `<button class="filter-chip ${EQ_FILTER === f.k ? 'active' : ''}" data-eq-filter="${f.k}">${esc(f.label)}</button>`
+      ).join('');
+
+      const nodes = (eq.watch_nodes || []).map((n) => `
+        <div class="node-row">
+          <div class="node-date">
+            <div class="mono">${esc(n.date)}</div>
+            <div style="margin-top:3px;">${countdownBadge(n.date)}</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${esc(n.title)}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:2px;"><b>看什么：</b>${esc(n.watch)}</div>
+            <div style="font-size:12px;color:var(--gold-hi);"><b>影响：</b>${esc(n.branch_impact)}</div>
+          </div>
+        </div>`).join('');
+
+      const bh = eq.blindspot_highlights || {};
+      const bMap = { floor: bh.blindspot_floor || [], breakout: bh.blindspot_breakout || [], overheated: bh.overheated || [] };
+      const bRows = (bMap[BLIND_TAB] || []).map((b) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;margin-top:6px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:12px;">
+          <div><b class="mono" style="color:var(--gold-hi);">${esc(b.code)}</b> ${esc(b.name)} ${b.is_avoid ? '<span class="pill pill-red" style="font-size:9.5px;padding:1px 5px;">⚠排雷</span>' : ''} <span class="muted">${esc(b.group || '')}</span></div>
+          <div style="text-align:right;"><span class="${(b.ret_20d || 0) >= 0 ? 'up' : 'down'}" style="font-weight:600;">20D ${fmtPct(b.ret_20d)}</span> <span class="muted">1Y ${b.pct_1y ?? '--'}%</span></div>
+        </div>`).join('');
+
+      const weatherStrip = mw.level ? `
+        <div style="margin-bottom:9px;padding:7px 10px;border-radius:9px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span><b style="color:#FCA5A5;">${esc(mw.level)} 闸门</b> · 当前 <b style="color:var(--gold-hi);">${esc(rm.current_regime_id || '')} ${esc(rm.current_regime_label || '')}</b></span>
+          <span style="color:var(--text-2);font-size:11px;">先守底座、高估/长久期等右侧扳机</span>
+        </div>` : '';
+
+      return `
+        ${weatherStrip}
+        ${renderBiotechTriggerBanner(eq.biotech_trigger || (DATA.meta && DATA.meta.biotech_trigger), false)}
+        <div class="filter-bar">${chips}</div>
+        ${shown.map(renderPricingCard).join('')}
+        <div class="card">
+          <div class="sec-label"><span>权益纯行业摊牌时间轴</span><span>${(eq.watch_nodes || []).length} 项</span></div>
+          ${nodes}
+        </div>
+        <div class="card">
+          <div class="sec-label"><span>全市场 50+ ETF 盲区极端分位雷达</span><span>扫描 ${bh.scanned_count || 0} 只</span></div>
+          <details>
+            <summary>展开盲区雷达（地板 ${(bh.blindspot_floor || []).length} / 突破 ${(bh.blindspot_breakout || []).length} / 过热 ${(bh.overheated || []).length}）</summary>
+            <div class="filter-bar" style="margin-top:8px;">
+              <button class="filter-chip ${BLIND_TAB === 'floor' ? 'active' : ''}" data-blind-tab="floor">🧊 极寒地板 (${(bh.blindspot_floor || []).length})</button>
+              <button class="filter-chip ${BLIND_TAB === 'breakout' ? 'active' : ''}" data-blind-tab="breakout">🚀 异动突破 (${(bh.blindspot_breakout || []).length})</button>
+              <button class="filter-chip ${BLIND_TAB === 'overheated' ? 'active' : ''}" data-blind-tab="overheated">🔥 过热预警 (${(bh.overheated || []).length})</button>
+            </div>
+            ${bRows || '<div class="muted" style="font-size:12px;">当前分桶无触发标的</div>'}
+          </details>
+        </div>`;
+    }
+
+    function renderArchive() {
+      const a = DATA.tab_archive || {};
+      const m = DATA.tab_macro || {};
+      const rm = (m.history_study && m.history_study.regime_matrix) || {};
+      const deltas = a.daily_deltas || [];
+      const deltaHtml = deltas.length ? `
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);">
+          <div style="font-size:10.5px;color:var(--text-3);margin-bottom:5px;">⚡ 今日核心边际变化</div>
+          ${deltas.map((d) => {
+            const cls = d.tone === 'red' ? 'pill-red' : (d.tone === 'green' ? 'pill-green' : 'pill-gold');
+            return `<div style="font-size:12px;color:var(--text-1);margin-bottom:5px;line-height:1.45;"><span class="pill ${cls}" style="font-size:9.5px;padding:1px 6px;margin-right:5px;">${esc(d.tag)}</span>${esc(d.text)}</div>`;
+          }).join('')}
+        </div>` : '';
+
+      const topOpps = a.top_opportunities || [];
+      const topOppCards = topOpps.map((op, idx) => {
+        const toneCls = op.stage_tone === 'green' ? 'pill-green' : (op.stage_tone === 'amber' ? 'pill-amber' : 'pill-gold');
+        const etfStrip = (op.live_etfs || []).map((e) => {
+          const chgHtml = e.ret_20d != null
+            ? `<span class="${e.ret_20d >= 0 ? 'up' : 'down'}">20D ${fmtPct(e.ret_20d)}</span>`
+            : (e.pct_chg != null ? `<span class="${e.pct_chg >= 0 ? 'up' : 'down'}">日 ${fmtPct(e.pct_chg)}</span>` : '');
+          return `<span class="etf-chip"><b class="mono" style="color:var(--gold-hi);">${esc(e.code)}</b><span>${e.price ?? '--'}</span>${chgHtml}</span>`;
+        }).join('');
+        return `
+          <div class="card" style="margin-bottom:9px;padding:11px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div style="font-size:14.5px;font-weight:700;color:var(--text);display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span class="opp-num mono">0${idx + 1}</span><span>${esc(op.name)}</span></div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${op.role_tag ? `<span class="pill ${toneCls}" style="font-size:10px;">${esc(op.role_tag)}</span>` : ''}
+                ${op.macro_fit ? `<span class="pill pill-blue" style="font-size:10px;">${esc(op.macro_fit)}</span>` : ''}
+              </div>
+            </div>
+            ${etfStrip ? `<div class="etf-strip">${etfStrip}</div>` : ''}
+            ${renderTrackBadges(op.live_etfs)}
+            <div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-top:5px;">${esc(op.core_logic)}</div>
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;flex-wrap:wrap;">
+              <span style="color:#4ADE80;">▲ ${esc(op.upside)}</span>
+              <span style="color:#F87171;">▼ ${esc(op.downside)}</span>
+            </div>
+            <div style="font-size:11px;color:var(--gold-hi);margin-top:4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span>⏰ ${esc(op.showdown_node || '--')}</span>
+              <span class="muted">深度穿透见「${op.detail_tab === 'gold' ? '🪙 黄金' : '📈 权益'}」</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      const briefs = a.briefs || [];
+      if (!ARCHIVE_DATE && briefs.length) ARCHIVE_DATE = briefs[0].date;
+      const curBrief = briefs.find((b) => b.date === ARCHIVE_DATE) || briefs[0];
+      const dateChips = briefs.map((b) =>
+        `<button class="filter-chip ${b.date === (curBrief && curBrief.date) ? 'active' : ''}" data-brief-date="${esc(b.date)}">${esc(b.date)}${b.is_full ? ' 全文' : ''}</button>`
+      ).join('');
+      const briefSections = curBrief ? (curBrief.sections || []).map((s) => `
+        <details style="border-bottom:1px solid var(--border-soft);padding:4px 0;">
+          <summary style="font-weight:600;color:var(--text);">${esc(s.heading)}</summary>
+          <div class="md-body">${renderMd(s.body_md)}</div>
+        </details>`).join('') : '<div class="muted">暂无简报</div>';
+
+      const reads = (a.deep_reads || []).slice(0, 12).map((d) => `
+        <details style="border-bottom:1px solid var(--border-soft);padding:5px 0;">
+          <summary style="color:var(--text);font-size:12.5px;"><b>[${esc(d.institution)}]</b> ${esc(d.title)}</summary>
+          <div style="font-size:12px;color:var(--text-2);padding-top:4px;">
+            ${(d.hard_data || []).map((h) => `<div style="margin-bottom:4px;">• ${esc(h)}</div>`).join('')}
+            ${d.margin_change ? `<div style="color:#86EFAC;margin-top:4px;">边际变化：${esc(d.margin_change)}</div>` : ''}
+            ${d.fragility ? `<div style="color:#FCA5A5;margin-top:3px;">脆弱点：${esc(d.fragility)}</div>` : ''}
+          </div>
+        </details>`).join('');
+
+      const weekly = a.weekly;
+      const weeklyBody = weekly ? (weekly.sections || []).map((s) => `
+        <details style="border-bottom:1px solid var(--border-soft);padding:4px 0;">
+          <summary style="font-weight:600;color:var(--text);">${esc(s.heading)}</summary>
+          <div class="md-body">${renderMd(s.body_md)}</div>
+        </details>`).join('') : '<div class="muted" style="font-size:12px;">暂无周度投委会复盘</div>';
+
+      const archiveInner = ARCHIVE_SUBTAB === 'reads'
+        ? (reads || '<div class="muted" style="font-size:12px;">暂无精读记录</div>')
+        : (ARCHIVE_SUBTAB === 'weekly'
+          ? `<div style="font-size:11px;color:var(--text-3);margin-bottom:4px;">最近一期：${esc((weekly && weekly.date) || '--')}</div>${weeklyBody}`
+          : `<div class="filter-bar">${dateChips}</div>${curBrief ? `<div style="font-size:11.5px;color:var(--text-3);margin-bottom:6px;">${esc(curBrief.summary_line || curBrief.title)}</div>` : ''}${briefSections}`);
+
+      const sc = a.scorecard || {};
+      const scRows = (sc.records || []).map((r) => `
+        <tr>
+          <td class="mono">${esc(r.snapshot_date || '--')}</td>
+          <td><b class="mono" style="color:var(--gold-hi);">${esc(r.code)}</b> ${esc(r.etf_name)}</td>
+          <td>${esc(r.stance || '')}</td>
+          <td class="mono">${r.entry_price ?? '--'}→${r.latest_price ?? '--'}</td>
+          <td class="mono ${(r.ret_pct || 0) >= 0 ? 'up' : 'down'}">${fmtPct(r.ret_pct)}</td>
+          <td>${esc(r.status_label || '')}</td>
+        </tr>`).join('');
+      const scMisses = (sc.worst_misses || []).map((r) =>
+        `<div style="font-size:12px;color:#FECACA;margin-top:4px;">• <b>${esc(r.code)} ${esc(r.etf_name)}</b>（${esc(r.snapshot_date)} ${esc(r.stance)}）：${r.entry_price} → ${r.latest_price}（<b>${fmtPct(r.ret_pct)}</b>，${esc(r.status_label)}）</div>`
+      ).join('');
+      const scHits = (sc.best_hits || []).map((r) =>
+        `<div style="font-size:12px;color:#BBF7D0;margin-top:4px;">• <b>${esc(r.code)} ${esc(r.etf_name)}</b>（${esc(r.snapshot_date)} ${esc(r.stance)}）：${r.entry_price} → ${r.latest_price}（<b>${fmtPct(r.ret_pct)}</b>，${esc(r.status_label)}）</div>`
+      ).join('');
+      const scPendingPos = (sc.best_pending || []).map((r) =>
+        `<div style="font-size:12px;color:var(--text-2);margin-top:4px;">• <b>${esc(r.code)} ${esc(r.etf_name)}</b>（${esc(r.snapshot_date)} ${esc(r.stance)}）：${r.entry_price} → ${r.latest_price}（<b>${fmtPct(r.ret_pct)}</b>，未满阈值）</div>`
+      ).join('');
+      const scorecardHtml = sc.total_tracked ? `
+        <div class="card card-gold">
+          <div class="sec-label"><span>⚖️ 历史观点打脸与胜率记分牌（透明自审）</span><span>胜率 ${sc.hit_rate_pct != null ? sc.hit_rate_pct + '%' : '观察期'}</span></div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="ind-card"><div style="font-size:11px;color:var(--text-3);">已追踪首次建档观点</div><div class="ind-val mono">${sc.total_tracked} <span style="font-size:11px;color:var(--text-3);">条</span></div></div>
+            <div class="ind-card"><div style="font-size:11px;color:var(--text-3);">命中 / 打脸 / 观察中</div><div class="ind-val mono"><span class="up">${sc.hit_count}</span> / <span class="down">${sc.miss_count}</span> / <span class="muted">${sc.pending_count}</span></div></div>
+          </div>
+          ${scMisses ? `<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.22);border-radius:9px;padding:8px 10px;margin-bottom:6px;"><div style="font-size:11.5px;font-weight:700;color:#F87171;">❌ 最痛打脸 / 逆风回溯</div>${scMisses}</div>` : ''}
+          ${scHits
+            ? `<div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.22);border-radius:9px;padding:8px 10px;margin-bottom:6px;"><div style="font-size:11.5px;font-weight:700;color:#4ADE80;">✅ 达标命中验证</div>${scHits}</div>`
+            : `<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-soft);border-radius:9px;padding:8px 10px;margin-bottom:6px;"><div style="font-size:11.5px;font-weight:700;color:var(--text-2);">⏳ 暂无达标命中（+2%线），附观察中正收益对照</div>${scPendingPos || '<div class="muted" style="font-size:11.5px;margin-top:4px;">暂无观察中正收益条目</div>'}</div>`}
+          <details>
+            <summary>展开完整 ${sc.records ? sc.records.length : 0} 条建档台账核查明细</summary>
+            <div class="md-table-wrap"><table class="tbl">
+              <tr><th>建档日</th><th>标的</th><th>方向</th><th>建档→现价</th><th>涨跌</th><th>判定</th></tr>
+              ${scRows}
+            </table></div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:6px;">规则：${esc(sc.audit_rule || '')}</div>
+          </details>
+        </div>` : '';
+
+      const btObj = (DATA.meta && DATA.meta.biotech_trigger) || (DATA.tab_equities && DATA.tab_equities.biotech_trigger) || null;
+      const btReadyTop = btObj && btObj.level === 'READY' ? renderBiotechTriggerBanner(btObj, false) : '';
+      const btCompactMid = btObj && btObj.level !== 'READY' ? renderBiotechTriggerBanner(btObj, true) : '';
+      return `
+        ${renderMacroWeatherBanner((DATA.meta && DATA.meta.macro_weather) || m.macro_weather)}
+        ${btReadyTop}
+        <div class="card card-gold">
+          <div class="sec-label"><span>🌐 今日定调 · 坐标 ${esc(rm.current_regime_id || '')} ${esc(rm.current_regime_label || '')}</span><span>${esc(DATA.meta.data_date)}</span></div>
+          <div class="hero-text">${esc(m.global_one_liner || '--')}</div>
+          ${deltaHtml}
+        </div>
+        ${btCompactMid}
+        ${topOppCards ? `<div class="sec-label" style="padding:2px 4px 6px;"><span>💎 今日严选配置总览（宁缺毋滥）</span><span>${topOpps.length} 项</span></div>${topOppCards}` : ''}
+        <div class="card">
+          <div class="sec-label"><span>📚 投研归档区</span><span>切换浏览</span></div>
+          <div class="filter-bar">
+            <button class="filter-chip ${ARCHIVE_SUBTAB === 'brief' ? 'active' : ''}" data-archive-sub="brief">每日晨报 (${briefs.length})</button>
+            <button class="filter-chip ${ARCHIVE_SUBTAB === 'reads' ? 'active' : ''}" data-archive-sub="reads">一手精读 (${(a.deep_reads || []).length})</button>
+            <button class="filter-chip ${ARCHIVE_SUBTAB === 'weekly' ? 'active' : ''}" data-archive-sub="weekly">周度投委会</button>
+          </div>
+          ${archiveInner}
+        </div>
+        ${scorecardHtml}`;
+    }
+
+    function render() {
+      if (!DATA) return;
+      $('top-date').textContent = (DATA.meta.data_date || '--').slice(5);
+      const box = $('main-content');
+      if (ACTIVE_TAB === 'macro') box.innerHTML = renderMacro();
+      else if (ACTIVE_TAB === 'gold') box.innerHTML = renderGold();
+      else if (ACTIVE_TAB === 'equities') box.innerHTML = renderEquities();
+      else box.innerHTML = renderArchive();
+
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === ACTIVE_TAB));
+      box.querySelectorAll('[data-eq-filter]').forEach((b) => { b.onclick = () => { EQ_FILTER = b.dataset.eqFilter; render(); }; });
+      box.querySelectorAll('[data-cal-filter]').forEach((b) => { b.onclick = () => { GOLD_CAL_FILTER = b.dataset.calFilter; render(); }; });
+      box.querySelectorAll('[data-blind-tab]').forEach((b) => { b.onclick = () => { BLIND_TAB = b.dataset.blindTab; render(); }; });
+      box.querySelectorAll('[data-brief-date]').forEach((b) => { b.onclick = () => { ARCHIVE_DATE = b.dataset.briefDate; render(); }; });
+      box.querySelectorAll('[data-archive-sub]').forEach((b) => { b.onclick = () => { ARCHIVE_SUBTAB = b.dataset.archiveSub; render(); }; });
+    }
+
+    function renderDiag() {
+      const m = (DATA && DATA.meta) || {};
+      const f = m.freshness || {};
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const rows = [
+        ['简报日期', m.data_date || '--'],
+        ['投研严谨度评分', f.rigor_score || '--'],
+        ['目录扫描与精读', f.vault_coverage || '--'],
+        ['实时宏观/黄金源', f.live_sources_count || '--'],
+        ['实时拉取时间', f.live_macro_gold_at || '--'],
+        ['SOFR-IORB 日期', f.sofr_date || '--'],
+        ['US2Y-EFFR 降息哨兵', f.us2y_effr || '--'],
+        ['私募信贷 BIZD', f.bizd || '--'],
+        ['CFTC 黄金持仓日期', f.cftc_date || '--'],
+        ['定调更新', f.thesis_updated || m.updated_at || '--'],
+        ['静态构建时间', m.build_ts || '--'],
+        ['窗口模式', isStandalone ? '桌面独立 App' : '浏览器模式'],
+        ['Service Worker', SW_STATUS],
+      ];
+      $('diag-list').innerHTML = rows.map(([k, v]) => `<div class="kv-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+    }
+
+    function boot() {
+      const bust = '?_ts=' + Date.now();
+      let encReady = null;
+      let serverNowMs = null;
+
+      // 并行拉取 meta.json（仅更新日期角标，绝不阻塞密文下载）
+      fetch('./meta.json' + bust, { cache: 'no-store' })
+        .then((mr) => (mr.ok ? mr.json() : null))
+        .then((meta) => {
+          $('lock-meta').textContent = meta ? `最新数据：${meta.data_date}` : '已连接加密终端';
+        })
+        .catch(() => {
+          $('lock-meta').textContent = '已连接加密终端';
+        });
+
+      // 并行拉取压缩密文载荷
+      const encPromise = fetch('./payload.enc.json' + bust, { cache: 'no-store' })
+        .then((pr) => {
+          if (!pr.ok) throw new Error('HTTP ' + pr.status);
+          const dateHdr = pr.headers.get('Date');
+          if (dateHdr) {
+            const parsedMs = Date.parse(dateHdr);
+            if (!Number.isNaN(parsedMs)) serverNowMs = parsedMs;
+          }
+          return pr.json();
+        })
+        .then((enc) => {
+          encReady = enc;
+          return enc;
+        });
+
+      const tryUnlock = async (pass, silent) => {
+        const btn = $('unlock-btn');
+        btn.disabled = true;
+        $('lock-err').textContent = '';
+        let enc = encReady;
+        if (!enc) {
+          btn.textContent = '数据拉取中，完成后自动进入...';
+          try {
+            enc = await encPromise;
+          } catch (_) {
+            $('lock-err').textContent = '无法加载密文载荷，请点击刷新重试';
+            btn.textContent = '端到端解密进入';
+            btn.disabled = false;
+            return;
+          }
+        }
+        btn.textContent = '解密中...';
+        let decrypted = null;
+        try {
+          decrypted = await decryptPayload(enc, pass, serverNowMs || Date.now());
+        } catch (e) {
+          localStorage.removeItem(LS_KEY);
+          if (e && e.message === 'HTTP_402') {
+            renderHttp402();
+            return;
+          }
+          if (!silent) $('lock-err').textContent = '口令不正确，请重试';
+          btn.textContent = '端到端解密进入';
+          btn.disabled = false;
+          return;
+        }
+        try {
+          DATA = decrypted;
+          localStorage.setItem(LS_KEY, pass);
+          $('lock-screen').classList.add('hidden');
+          $('app').classList.remove('hidden');
+          render();
+          renderDiag();
+        } catch (e) {
+          $('lock-err').textContent = '页面渲染异常：' + (e && e.message ? e.message : '请刷新重试');
+          $('app').classList.add('hidden');
+          $('lock-screen').classList.remove('hidden');
+          btn.textContent = '端到端解密进入';
+          btn.disabled = false;
+        }
+      };
+
+      // 同步绑定表单提交，避免下载期间点击触发浏览器原生刷新
+      $('unlock-form').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const pass = $('pass-input').value.trim();
+        if (pass) await tryUnlock(pass, false);
+      };
+
+      const saved = localStorage.getItem(LS_KEY);
+      if (saved) tryUnlock(saved, true);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => { ACTIVE_TAB = btn.dataset.tab; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    });
+    const forceRefresh = () => location.replace(location.pathname + '?_ts=' + Date.now());
+    $('btn-refresh').onclick = forceRefresh;
+    $('btn-force-reload').onclick = forceRefresh;
+    $('btn-mask').onclick = () => { document.body.classList.add('privacy-blur'); $('privacy-overlay').classList.remove('hidden'); };
+    $('unmask-btn').onclick = () => { document.body.classList.remove('privacy-blur'); $('privacy-overlay').classList.add('hidden'); };
+    $('btn-settings').onclick = () => { renderDiag(); $('settings-drawer').classList.remove('hidden'); };
+    $('close-drawer').onclick = () => $('settings-drawer').classList.add('hidden');
+    $('settings-drawer').onclick = () => $('settings-drawer').classList.add('hidden');
+    $('btn-clear-pass').onclick = () => { localStorage.removeItem(LS_KEY); forceRefresh(); };
+    boot();
+  </script>
+</body>
+</html>
